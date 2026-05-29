@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALPHA TERMINAL - AI Financial Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-mode">
+
+    <header class="top-nav">
+        <div class="logo-area">
+            <i class="fa-solid fa-terminal logo-icon"></i>
+            <span class="logo-text">ALPHA<span class="highlight">TERMINAL</span></span>
+            <span class="badge">PRO v1.7</span>
+        </div>
+        <div class="market-ticker" id="marketTicker">
+            <div class="ticker-item"><span>SPY</span> <span class="loading-dots">...</span></div>
+            <div class="ticker-item"><span>QQQ</span> <span class="loading-dots">...</span></div>
+            <div class="ticker-item"><span>DIA</span> <span class="loading-dots">...</span></div>
+            <div class="ticker-item"><span>VTI</span> <span class="loading-dots">...</span></div>
+        </div>
+        <div class="nav-controls">
+            <button id="btnSettings" class="btn btn-secondary"><i class="fa-solid fa-gear"></i> API Keys</button>
+        </div>
+    </header>
+
+    <main class="dashboard-flex-container" id="dashboardMain">
+        
+        <section class="flex-panel sidebar-portfolio-area" id="panelLeft" style="width: 48%;">
+            <div class="side-top-flex">
+                <div class="search-box-panel" style="flex: 1;">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-magnifying-glass"></i> ค้นหา & เพิ่มสินทรัพย์</h3>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="txtTicker" placeholder="ระบุ Ticker เช่น NVDA, QQQ..." value="NVDA">
+                        <select id="assetType">
+                            <option value="stock">Stock (หุ้นสหรัฐ)</option>
+                            <option value="etf">ETF</option>
+                        </select>
+                        <div class="button-group-row">
+                            <button id="btnAnalyze" class="btn btn-primary"><i class="fa-solid fa-brain"></i> วิเคราะห์ AI</button>
+                            <button id="btnAddWatchlist" class="btn btn-secondary" title="เพิ่มเข้า Watchlist"><i class="fa-solid fa-plus"></i> ติดตาม</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="watchlist-box-panel" style="flex: 1;">
+                    <div class="section-header">
+                        <h3><i class="fa-solid fa-list"></i> Watchlist ของฉัน</h3>
+                    </div>
+                    <div class="watchlist" id="watchlistContainer"></div>
+                </div>
+            </div>
+
+            <div class="section-header" style="margin-top: 15px;">
+                <h3><i class="fa-solid fa-wallet"></i> บันทึกและคำนวณพอร์ตลงทุน (ลากปรับขนาดหน้าจอได้อิสระ)</h3>
+            </div>
+            
+            <div class="portfolio-view-tabs">
+                <button class="port-tab-btn active" data-view="all">พอร์ตรวม</button>
+                <button class="port-tab-btn" data-view="split">พอร์ตแยกสินทรัพย์</button>
+            </div>
+
+            <div class="portfolio-table-wrapper">
+                <table class="terminal-table" id="portfolioTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 14%;">Ticker</th>
+                            <th style="width: 16%;">ประเภท</th>
+                            <th style="width: 14%;">จำนวน</th>
+                            <th style="width: 16%;">ทุนเฉลี่ย ($)</th>
+                            <th style="width: 20%; text-align: center;">กำไร/ขาดทุน</th>
+                            <th style="width: 16%;">วันที่ทำรายการ</th>
+                            <th style="width: 4%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="portfolioItemsBody"></tbody>
+                </table>
+            </div>
+            
+            <div class="portfolio-footer-flex">
+                <div class="portfolio-actions-bar" style="gap: 8px;">
+                    <button id="btnAddPortItem" class="btn btn-secondary btn-sm"><i class="fa-solid fa-plus"></i> เพิ่มแถว</button>
+                    <button id="btnSavePortfolio" class="btn btn-success btn-sm"><i class="fa-solid fa-floppy-disk"></i> บันทึกพอร์ต</button>
+                    <button id="btnAnalyzePortfolio" class="btn btn-accent btn-full" style="margin-top: 2px; font-size: 11.5px;"><i class="fa-solid fa-chart-pie"></i> วิเคราะห์พอร์ต</button>
+                </div>
+                <div class="portfolio-chart-holder">
+                    <canvas id="portfolioPieChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <div class="resizer-bar" id="resizerLeft"></div>
+
+        <section class="flex-panel chart-center-panel" id="panelCenter" style="width: 34%;">
+            <div class="asset-profile-bar" id="assetProfile">
+                <div class="profile-main">
+                    <h2 id="lblTickerName">SELECT TICKER</h2>
+                    <div style="margin-top: 4px;">
+                        <span class="price-display" id="lblPrice">$0.00</span>
+                        <span class="price-change" id="lblChange">+0.00 (0.00%)</span>
+                    </div>
+                </div>
+                <div class="technical-pills" id="techPills">
+                    <span class="pill">RSI: <strong id="lblRSI">-</strong></span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div id="tradingview_widget"></div>
+            </div>
+
+            <div class="sentiment-container">
+                <div class="section-header">
+                    <h3><i class="fa-solid fa-gauge-high"></i> AI Market Sentiment</h3>
+                </div>
+                <div class="sentiment-grid">
+                    <div class="sentiment-box" id="boxFearGreed">
+                        <span class="title">Fear & Greed</span>
+                        <div class="value value-neutral" id="valFearGreed">LOADING</div>
+                    </div>
+                    <div class="sentiment-box" id="boxMarketMood">
+                        <span class="title">Market Mood</span>
+                        <div class="value" id="valMarketMood">WAITING</div>
+                    </div>
+                </div>
+                <div class="sentiment-text-box" style="margin-top:8px; padding:6px; background:#020617; border-radius:4px;">
+                    <div class="value sub-text" id="valMarketTrend" style="font-size:12px;">กรุณากดวิเคราะห์เพื่อทำงาน</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="resizer-bar" id="resizerRight"></div>
+
+        <section class="flex-panel ai-insights-panel" id="panelRight" style="width: 18%;">
+            <div class="tab-headers">
+                <button class="tab-btn active" data-tab="tab-ai-analysis"><i class="fa-solid fa-brain"></i> AI Insights</button>
+                <button class="tab-btn" data-tab="tab-news"><i class="fa-solid fa-newspaper"></i> ข่าวสาร</button>
+            </div>
+
+            <div class="tab-content active" id="tab-ai-analysis">
+                <div class="ai-score-card">
+                    <span>AI BUY/SELL SCORE</span>
+                    <div class="score-value" id="aiScore">--</div>
+                </div>
+                <div class="ai-response-box" id="aiAnalysisOutput">
+                    <p class="placeholder-text">รอรับข้อมูลประมวลผลจาก AI...</p>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-news">
+                <div class="news-list" id="newsContainer">
+                    <p class="placeholder-text">ข้อมูลข่าวสารจะแสดงผลที่นี่...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-key"></i> Terminal API Configuration</h2>
+                <button class="close-btn" id="btnCloseSettings">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="alert-info">ข้อมูล API Key ทั้งหมดจะถูกจัดเก็บไว้ใน Browser ของคุณเท่านั้น (localStorage)</p>
+                <div class="input-group">
+                    <label wholesalers for="keyOpenAI">OpenRouter API Key (sk-or-...)</label>
+                    <input type="password" id="keyOpenAI" placeholder="ใส่คีย์ OpenRouter ที่นี่">
+                </div>
+                <div class="input-group">
+                    <label for="keyTwelveData">Twelve Data API Key</label>
+                    <input type="password" id="keyTwelveData" placeholder="Twelve Data Key">
+                </div>
+                <div class="input-group">
+                    <label for="keyFinnhub">Finnhub API Key</label>
+                    <input type="password" id="keyFinnhub" placeholder="Finnhub Key">
+                </div>
+                <button id="btnSaveKeys" class="btn btn-primary btn-full" style="margin-top: 15px;">บันทึกข้อมูลและรีโหลดระบบ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <script src="config.js"></script>
+    <script src="ai.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

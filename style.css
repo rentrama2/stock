@@ -1,0 +1,190 @@
+/* Bloomberg Terminal Resizable Theme v1.7 */
+:root {
+    --bg-main: #06090f;
+    --bg-card: #0c101b;
+    --border-color: #1a2236;
+    --text-main: #e2e8f0; 
+    --text-muted: #62728b;
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-accent: #d97706;
+    --color-success: #059669;
+    --color-bullish: #10b981;
+    --color-bearish: #ef4444;
+    
+    --color-stock-tag: #06b6d4; 
+    --color-etf-tag: #f59e0b;   
+
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-sans: 'Inter', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow: hidden; 
+    font-size: 13.5px; 
+}
+
+/* Header Ticker Base */
+.top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #020617;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 15px;
+    height: 45px;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+}
+.logo-area { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
+.logo-text .highlight { color: #3b82f6; }
+.badge { background: #1e293b; font-size: 9px; padding: 2px 4px; border-radius: 3px; color: var(--color-etf-tag); }
+.market-ticker { display: flex; gap: 20px; font-family: var(--font-mono); font-size: 12px; }
+
+/* 🛠️ เปลี่ยนระบบหลักเป็น Flexbox เพื่อการคำนวณสัดส่วนยืดหดสดๆ (Dynamic Resizing) */
+.dashboard-flex-container {
+    display: flex;
+    width: 100%;
+    padding: 8px;
+    margin-top: 45px;
+    height: calc(100vh - 45px);
+    overflow: hidden;
+    gap: 0px; /* ปิดช่องว่าง Gap เดิม แล้วใช้แถบลาก Resizer เป็นตัวคั่นแทน */
+}
+
+.flex-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    min-width: 150px; /* ดักจับไม่ให้ลากบีบหน้าต่างจนหดหายไปเหลือ 0 */
+}
+
+/* 🛠️ สไตล์แถบจับลากไฮไลต์อัจฉริยะ (Resizer Bar) */
+.resizer-bar {
+    width: 6px; /* ความหนาของเส้นคั่นมิติที่พอมือจับ */
+    background: #06090f;
+    cursor: col-resize; /* เปลี่ยนสัญลักษณ์ลูกศรเมาส์เป็นแบบซ้าย-ขวา */
+    transition: background 0.15s ease;
+    height: 100%;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 50;
+}
+.resizer-bar:hover, .resizer-bar:active {
+    background: #3b82f6; /* เมื่อพี่เอาจุดเมาส์ไปชี้ เส้นคั่นจะสว่างเป็นสีฟ้าไฮไลต์ทันที */
+}
+
+.side-top-flex {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 5px;
+}
+
+/* Headers Section */
+.section-header { border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 10px; }
+.section-header h3 { font-size: 12.5px; font-weight: 600; text-transform: uppercase; color: #f8fafc; display: flex; align-items: center; gap: 6px; }
+
+.search-box { display: flex; flex-direction: column; gap: 6px; }
+.button-group-row { display: flex; gap: 6px; }
+.button-group-row button { flex: 1; }
+
+input, select {
+    background: #020617; border: 1px solid var(--border-color); color: #fff; padding: 6px 10px; border-radius: 4px; font-family: var(--font-sans); font-size: 13px;
+}
+
+.btn { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.btn-primary { background: #2563eb; color: white; }
+.btn-secondary { background: #1e293b; color: var(--text-main); }
+.btn-accent { background: var(--color-etf-tag); color: #000; }
+.btn-success { background: var(--color-success); color: white; }
+.btn-full { width: 100%; }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 4px; }
+
+/* Watchlist Engine */
+.watchlist { display: flex; flex-direction: column; gap: 4px; max-height: 105px; overflow-y: auto; }
+.watchlist-item { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; background: #020617; border-radius: 4px; cursor: pointer; border-left: 3px solid transparent; }
+.watchlist-item:hover { background: #1e293b; }
+.watchlist-item.stock-mode { border-left-color: var(--color-stock-tag); }
+.watchlist-item.etf-mode { border-left-color: var(--color-etf-tag); }
+.watchlist-item .sym { font-family: var(--font-mono); font-weight: 700; }
+
+/* ตารางบันทึกพอร์ต */
+.portfolio-view-tabs { display: flex; background: #020617; padding: 2px; border-radius: 4px; margin-bottom: 8px; }
+.port-tab-btn { flex: 1; background: none; border: none; color: var(--text-muted); padding: 5px; font-size: 11.5px; font-weight: 600; cursor: pointer; border-radius: 3px; }
+.port-tab-btn.active { background: #2563eb; color: white; }
+.portfolio-table-wrapper { flex-grow: 1; overflow-y: auto; overflow-x: hidden; margin-bottom: 8px; background: #020617; border-radius: 4px; border: 1px solid var(--border-color); }
+
+.terminal-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12.5px; }
+.terminal-table th { text-align: left; color: var(--text-muted); font-size: 11px; padding: 6px 4px; border-bottom: 1px solid var(--border-color); background: #090d16; position: sticky; top: 0; z-index: 10; }
+.terminal-table td { padding: 4px; border-bottom: 1px solid #111827; }
+.terminal-table input, .terminal-table select { width: 100%; padding: 5px; background: #06090f; border: 1px solid #1f293d; color: #fff; border-radius: 3px; font-size: 12px; }
+.row-stock { background: rgba(6, 182, 212, 0.03); }
+.row-etf { background: rgba(245, 158, 11, 0.03); }
+.tag-badge { font-size: 8.5px; padding: 1px 3px; border-radius: 3px; font-weight: bold; }
+.tag-badge.stock { background: var(--color-stock-tag); color: #000; }
+.tag-badge.etf { background: var(--color-etf-tag); color: #000; }
+
+/* จัดเลย์เอาต์ท้ายหน้าต่าง 1 ควบรวมปุ่มและกราฟวงกลมด้านล่าง */
+.portfolio-footer-flex { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid var(--border-color); padding-top: 8px; }
+.portfolio-actions-bar { display: flex; flex-direction: column; flex: 1; }
+.portfolio-chart-holder { width: 220px; height: 100px; display: flex; align-items: center; justify-content: center; background: #020617; border-radius: 4px; padding: 4px; border: 1px solid var(--border-color); }
+
+/* Chart and Sentiment Styles (Window 2) */
+.asset-profile-bar { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; }
+#lblTickerName { font-size: 16px; font-weight: 700; }
+.price-display { font-family: var(--font-mono); font-size: 18px; font-weight: 700; }
+.price-change { font-family: var(--font-mono); font-size: 12px; margin-left: 4px; }
+.pill { background: #020617; padding: 3px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 11.5px; border: 1px solid var(--border-color); }
+.chart-container { flex-grow: 1; min-height: 240px; margin: 8px 0; background: #020617; border-radius: 4px; border: 1px solid var(--border-color); }
+.sentiment-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.sentiment-box { background: #020617; border: 1px solid var(--border-color); padding: 6px; border-radius: 4px; text-align: center; }
+.sentiment-box .title { font-size: 11px; color: var(--text-muted); display: block; }
+.sentiment-box .value { font-size: 14.5px; font-weight: bold; font-family: var(--font-mono); margin-top: 2px; }
+.sub-text { font-size: 11.5px !important; color: #94a3b8 !important; line-height: 1.4; }
+
+/* AI Insights Screen (Window 3) */
+.tab-headers { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 8px; }
+.tab-btn { background: none; border: none; color: var(--text-muted); padding: 6px 12px; cursor: pointer; font-size: 12.5px; font-weight: 600; border-bottom: 2px solid transparent; }
+.tab-btn.active { color: #3b82f6; border-bottom-color: #3b82f6; }
+.tab-content { display: none; flex-grow: 1; overflow: hidden; }
+.tab-content.active { display: flex; flex-direction: column; }
+.ai-score-card { background: #020617; border: 1px dashed var(--color-accent); padding: 8px; border-radius: 4px; text-align: center; margin-bottom: 8px; }
+.ai-score-card span { font-size: 11px; color: var(--text-muted); }
+.score-value { font-size: 26px; font-weight: 800; color: var(--color-accent); font-family: var(--font-mono); margin-top: 2px; }
+.ai-response-box { background: #020617; border-radius: 4px; padding: 10px; line-height: 1.5; color: #f1f5f9; overflow-y: auto; font-size: 12.5px; white-space: pre-line; flex-grow: 1; border: 1px solid var(--border-color); }
+.news-list { flex-grow: 1; overflow-y: auto; }
+.news-item { background: #020617; padding: 8px; border-radius: 4px; margin-bottom: 6px; border-left: 3px solid #334155; }
+.news-item.bullish { border-left-color: var(--color-bullish); }
+.news-item.bearish { border-left-color: var(--color-bearish); }
+.news-title { font-weight: 600; font-size: 12px; color: #fff; line-height: 1.3; }
+
+/* Utilities */
+.up { color: var(--color-bullish) !important; }
+.down { color: var(--color-bearish) !important; }
+.value-neutral { color: var(--color-accent); }
+.placeholder-text { color: var(--text-muted); font-style: italic; text-align: center; margin-top: 30px; font-size: 12px; }
+
+/* Modal Overlay */
+.modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); }
+.modal-overlay.active { display: flex; }
+.modal-box { background: #0f172a; border: 1px solid var(--border-color); width: 420px; border-radius: 6px; padding: 15px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.close-btn { background: none; border:none; color:#fff; font-size: 20px; cursor: pointer; }
+.input-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 12px; }
+.alert-info { background: rgba(37, 99, 235, 0.1); border: 1px solid #2563eb; padding: 8px; border-radius: 4px; color: #93c5fd; margin-bottom: 10px; font-size: 11.5px; }
